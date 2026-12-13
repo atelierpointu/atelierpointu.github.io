@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Atelier Pointu · Stats</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5efe3,#111a3a);--ink:light-dark(#1c2830,#f1ece3);--soft:light-dark(#5c6870,#a9b2cc);--card:light-dark(#fff,#18234d);--line:light-dark(#e6dccb,#2b3a75);--sea:#2a46c2;--bar:light-dark(#2a46c2,#8da2f5);--sun:#f5cd2f;--track:light-dark(#ece3d2,#0d1532)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;margin:0;line-height:1.1}
+h1{font-size:34px}h2{font-size:24px;margin-bottom:14px}
+header{background:var(--sea);color:#f1ece3}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:18px;padding-bottom:18px;flex-wrap:wrap}
+button,input,select{font:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:99px;border:0;background:var(--sun);color:#1c2830;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;border:1.5px solid currentColor;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{padding:28px 0 60px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi b{display:block;font-family:"DM Serif Display",serif;font-weight:400;font-size:40px;line-height:1}
+.kpi span{color:var(--soft);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.prow{display:grid;grid-template-columns:150px minmax(0,1fr) 150px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border:0}
+.track{height:14px;background:var(--track);border-radius:99px;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;background:var(--bar);border-radius:0 4px 4px 0}
+.track.ok i{background:var(--sun)}
+.meta{font-size:14px;color:var(--soft)}
+.hb{display:grid;grid-template-columns:80px minmax(0,1fr) 40px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.hb .track{height:12px}
+.days{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid var(--line);padding-top:10px}
+.days div{flex:1;background:var(--bar);border-radius:4px 4px 0 0;min-height:0;position:relative}
+.days div:hover{opacity:.75}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:4px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 10px;border-radius:8px;display:none;z-index:9}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+select,input{min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink);font-size:16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--soft);font-weight:500}
+.login{max-width:420px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;gap:12px}
+.err{color:#e0592b;min-height:20px;margin:0;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.prow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Atelier Pointu · Stats</h1><div><button class="btn ghost" id="refresh" hidden>Actualiser</button> <button class="btn ghost" id="logout" hidden>Se déconnecter</button></div></div></header>
+
+<form class="login" id="login" hidden>
+ <h2>Connexion</h2>
+ <p class="meta" style="margin:0">Réservé à l'équipe. Entre ton e-mail, tu recevras un lien de connexion.</p>
+ <input type="email" id="mail" placeholder="ton e-mail" autocomplete="email" required>
+ <button class="btn" type="submit">Recevoir le lien</button>
+ <p class="err" id="lerr"></p>
+</form>
+
+<main class="wrap" id="app" hidden>
+ <div class="kpis" id="kpis"></div>
+ <section class="card"><h2>Progression vers le seuil</h2><div id="prog"></div></section>
+ <section class="card"><h2>Précommandes par jour</h2><p class="meta" id="daysNote" style="margin:-8px 0 8px"></p><div class="days" id="days"></div><div class="axis" id="axis"></div></section>
+ <div class="grid2">
+  <section class="card"><div class="tools"><h2 style="margin:0;flex:1">Tailles</h2></div><div id="sizes"></div></section>
+  <section class="card"><div class="tools"><h2 style="margin:0;flex:1">Couleurs</h2></div><div id="colors"></div></section>
+ </div>
+ <section class="card"><div class="tools"><h2 style="margin:0;flex:1">Toutes les précommandes</h2>
+  <select id="fProd" aria-label="Filtrer par modèle"><option value="">Tous les modèles</option></select>
+  <button class="btn ghost" type="button" id="copy">Copier en CSV</button></div>
+  <div class="scroll"><table><thead><tr><th>Date</th><th>Modèle</th><th>Couleur</th><th>Taille</th><th>E-mail</th><th>Statut</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="meta" id="count"></p>
+ </section>
+</main>
+<p class="wrap meta" id="msg"></p>
+<div id="tip"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+const D={"colors": {"ecru": ["Écru", "#f1e9d8"], "blanc": ["Blanc", "#fbfaf6"], "sable": ["Sable", "#e3d2b2"], "gris": ["Gris chiné", "#d8d7d2"]}, "products": [{"slug": "noailles", "name": "Noailles", "price": 39, "goal": 50, "end": "2027-01-31"}, {"slug": "carte", "name": "Boulégan", "price": 39, "goal": 50, "end": "2027-01-31"}, {"slug": "ferry", "name": "283 mètres", "price": 39, "goal": 50, "end": "2027-02-14"}, {"slug": "malmousque", "name": "On saute ?", "price": 39, "goal": 50, "end": "2027-02-14"}, {"slug": "degun", "name": "On craint dégun", "price": 35, "goal": 50, "end": "2027-02-28"}]};
+{
+const $=s=>document.querySelector(s), P=D.products, C=D.colors, SIZES=['XS','S','M','L','XL','XXL'];
+const name=Object.fromEntries(P.map(p=>[p.slug,p.name])), price=Object.fromEntries(P.map(p=>[p.slug,p.price]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cfg=window.POINTU_CONFIG||{};
+let sb=null,rows=[];
+try{if(cfg.supabaseUrl&&!cfg.supabaseUrl.includes('VOTRE'))sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey)}catch(e){}
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const days=e=>{const [y,m,d]=e.split('-').map(Number);return Math.round((new Date(y,m-1,d)-today())/864e5)};
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const tip=$('#tip');
+function hover(el,text){el.addEventListener('mousemove',e=>{tip.textContent=text;tip.style.display='block';tip.style.left=(e.clientX+12)+'px';tip.style.top=(e.clientY-34)+'px'});el.addEventListener('mouseleave',()=>tip.style.display='none')}
+function hbars(el,entries){const max=Math.max(1,...entries.map(e=>e[1]));el.innerHTML=entries.map(([k,v])=>`<div class="hb"><span>${esc(k)}</span><div class="track"><i style="width:${v/max*100}%"></i></div><b>${v}</b></div>`).join('')}
+function draw(){
+ const act=rows.filter(r=>r.status!=='annulée'), by={};
+ act.forEach(r=>by[r.product]=(by[r.product]||0)+1);
+ const launched=P.filter(p=>(by[p.slug]||0)>=p.goal).length, ca=act.reduce((a,r)=>a+(price[r.product]||0),0);
+ const wk=act.filter(r=>(Date.now()-new Date(r.created_at))<7*864e5).length;
+ $('#kpis').innerHTML=[[act.length,'précommandes actives'],[wk,'sur les 7 derniers jours'],[launched+' / '+P.length,'modèles au seuil'],[ca.toLocaleString('fr-FR')+' €','de ventes si tout est payé']].map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+ $('#prog').innerHTML=P.map(p=>{const c=by[p.slug]||0,dl=days(p.end),ok=c>=p.goal;return `<div class="prow"><b>${esc(p.name)}</b><div class="track ${ok?'ok':''}" data-t="${esc(p.name)} : ${c} sur ${p.goal}"><i style="width:${Math.min(100,c/p.goal*100)}%"></i></div><span class="meta">${c} / ${p.goal} · ${ok?'seuil atteint':dl>=0?'J-'+dl:'clôturé'}</span></div>`}).join('');
+ document.querySelectorAll('#prog .track').forEach(t=>hover(t,t.dataset.t));
+ const N=30,cnt={};act.forEach(r=>{const k=dkey(new Date(r.created_at));cnt[k]=(cnt[k]||0)+1});
+ const list=[];for(let i=N-1;i>=0;i--){const d=today();d.setDate(d.getDate()-i);list.push([d,cnt[dkey(d)]||0])}
+ const mx=Math.max(1,...list.map(x=>x[1]));
+ $('#days').innerHTML=list.map(([d,v])=>`<div style="height:${v/mx*100}%"></div>`).join('');
+ [...$('#days').children].forEach((el,i)=>{const [d,v]=list[i];el.style.minHeight=v?'3px':'0';hover(el,d.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' : '+v+' précommande'+(v>1?'s':''))});
+ $('#axis').innerHTML=`<span>${list[0][0].toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}</span><span>aujourd'hui</span>`;
+ $('#daysNote').textContent='30 derniers jours, maximum '+mx+' par jour';
+ const f=$('#fProd').value, sel=act.filter(r=>!f||r.product==f);
+ hbars($('#sizes'),SIZES.map(s=>[s,sel.filter(r=>r.size==s).length]));
+ hbars($('#colors'),Object.keys(C).map(c=>[C[c][0],sel.filter(r=>r.color==c).length]));
+ const shown=rows.filter(r=>!f||r.product==f);
+ $('#rows').innerHTML=shown.map(r=>`<tr><td>${esc(new Date(r.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(name[r.product]||r.product)}</td><td>${esc((C[r.color]||[r.color])[0])}</td><td>${esc(r.size)}</td><td>${esc(r.email)}</td><td>${esc(r.status)}</td></tr>`).join('');
+ $('#count').textContent=shown.length+' ligne'+(shown.length>1?'s':'')+(f?' pour ce modèle':'')+'. Les tailles et couleurs suivent le filtre.';
+}
+$('#fProd').innerHTML+=P.map(p=>`<option value="${p.slug}">${esc(p.name)}</option>`).join('');
+$('#fProd').addEventListener('change',draw);
+$('#copy').addEventListener('click',async()=>{const f=$('#fProd').value,q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv=['date;modele;couleur;taille;email;statut',...rows.filter(r=>!f||r.product==f).map(r=>[r.created_at,name[r.product],(C[r.color]||[r.color])[0],r.size,r.email,r.status].map(q).join(';'))].join('\n');
+ try{await navigator.clipboard.writeText(csv);$('#copy').textContent='Copié !'}catch(e){$('#copy').textContent='Copie impossible'}setTimeout(()=>$('#copy').textContent='Copier en CSV',2000)});
+async function fetchRows(){const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('preorders').select('*').order('created_at',{ascending:false}).range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break}return all}
+async function start(){
+ if(!sb){$('#msg').textContent="Le site n'est pas encore relié à Supabase : remplis config.js (voir LISEZMOI).";return}
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){$('#login').hidden=false;return}
+ $('#logout').hidden=false;$('#refresh').hidden=false;
+ try{rows=await fetchRows()}catch(e){$('#msg').textContent='Lecture impossible : '+e.message;return}
+ const {data:adm}=await sb.from('admins').select('email');
+ if(!adm||!adm.length){$('#msg').textContent="Ton e-mail n'est pas dans la table admins : ajoute-le dans Supabase (voir LISEZMOI).";return}
+ $('#app').hidden=false;$('#msg').textContent='';draw();
+}
+$('#login').addEventListener('submit',async e=>{e.preventDefault();const {error}=await sb.auth.signInWithOtp({email:$('#mail').value.trim(),options:{emailRedirectTo:location.href.split('#')[0]}});$('#lerr').textContent=error?'Envoi impossible : '+error.message:'Lien envoyé ! Ouvre-le depuis ta boîte mail.'});
+$('#logout').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+$('#refresh').addEventListener('click',async()=>{rows=await fetchRows();draw()});
+if(sb)sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_IN'&&$('#app').hidden){$('#login').hidden=true;start()}});
+start();
+}
+</script>
+</body>
+</html>
