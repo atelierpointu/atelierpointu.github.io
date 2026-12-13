@@ -83,7 +83,7 @@ th{color:var(--soft);font-weight:500}
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
-const D={"colors": {"ecru": ["Écru", "#f1e9d8"], "blanc": ["Blanc", "#fbfaf6"], "sable": ["Sable", "#e3d2b2"], "gris": ["Gris chiné", "#d8d7d2"]}, "products": [{"slug": "noailles", "name": "Noailles", "price": 24, "goal": 50, "end": "2027-01-31"}, {"slug": "carte", "name": "Boulégan", "price": 24, "goal": 50, "end": "2027-01-31"}, {"slug": "ferry", "name": "283 mètres", "price": 22, "goal": 50, "end": "2027-02-14"}, {"slug": "malmousque", "name": "On saute ?", "price": 22, "goal": 50, "end": "2027-02-14"}, {"slug": "degun", "name": "On craint dégun", "price": 20, "goal": 50, "end": "2027-02-28"}]};
+const D={"colors": {"ecru": ["Écru", "#f1e9d8"], "blanc": ["Blanc", "#fbfaf6"], "sable": ["Sable", "#e3d2b2"], "gris": ["Gris chiné", "#d8d7d2"]}, "products": [{"slug": "noailles", "name": "Noailles", "price": 25, "goal": 50, "end": "2027-01-31"}, {"slug": "carte", "name": "Boulégan", "price": 25, "goal": 50, "end": "2027-01-31"}, {"slug": "ferry", "name": "283 mètres", "price": 25, "goal": 50, "end": "2027-02-14"}, {"slug": "malmousque", "name": "On saute ?", "price": 25, "goal": 50, "end": "2027-02-14"}, {"slug": "degun", "name": "On craint dégun", "price": 25, "goal": 50, "end": "2027-02-28"}]};
 {
 const $=s=>document.querySelector(s), P=D.products, C=D.colors, SIZES=['XS','S','M','L','XL','XXL'];
 const name=Object.fromEntries(P.map(p=>[p.slug,p.name])), price=Object.fromEntries(P.map(p=>[p.slug,p.price]));
