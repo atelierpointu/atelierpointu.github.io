@@ -73,7 +73,7 @@ th{color:var(--soft);font-weight:500}
  <section class="card"><div class="tools"><h2 style="margin:0;flex:1">Toutes les précommandes</h2>
   <select id="fProd" aria-label="Filtrer par modèle"><option value="">Tous les modèles</option></select>
   <button class="btn ghost" type="button" id="copy">Copier en CSV</button></div>
-  <div class="scroll"><table><thead><tr><th>Date</th><th>Modèle</th><th>Couleur</th><th>Taille</th><th>E-mail</th><th>Statut</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Date</th><th>Modèle</th><th>Couleur</th><th>Taille</th><th>E-mail</th><th>Statut</th><th>Lien de paiement</th></tr></thead><tbody id="rows"></tbody></table></div>
   <p class="meta" id="count"></p>
  </section>
 </main>
@@ -90,6 +90,8 @@ const name=Object.fromEntries(P.map(p=>[p.slug,p.name])), price=Object.fromEntri
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cfg=window.POINTU_CONFIG||{};
 let sb=null,rows=[];
+const link=s=>(cfg.stripeLinks||{})[s]||'';
+const payUrl=r=>{const l=link(r.product);if(!l)return'';const q=new URLSearchParams({prefilled_email:r.email||'',client_reference_id:[r.product,r.color,r.size].join('_')});return l+(l.includes('?')?'&':'?')+q};
 try{if(cfg.supabaseUrl&&!cfg.supabaseUrl.includes('VOTRE'))sb=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey)}catch(e){}
 const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const days=e=>{const [y,m,d]=e.split('-').map(Number);return Math.round((new Date(y,m-1,d)-today())/864e5)};
@@ -116,13 +118,14 @@ function draw(){
  hbars($('#sizes'),SIZES.map(s=>[s,sel.filter(r=>r.size==s).length]));
  hbars($('#colors'),Object.keys(C).map(c=>[C[c][0],sel.filter(r=>r.color==c).length]));
  const shown=rows.filter(r=>!f||r.product==f);
- $('#rows').innerHTML=shown.map(r=>`<tr><td>${esc(new Date(r.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(name[r.product]||r.product)}</td><td>${esc((C[r.color]||[r.color])[0])}</td><td>${esc(r.size)}</td><td>${esc(r.email)}</td><td>${esc(r.status)}</td></tr>`).join('');
+ $('#rows').innerHTML=shown.map(r=>`<tr><td>${esc(new Date(r.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(name[r.product]||r.product)}</td><td>${esc((C[r.color]||[r.color])[0])}</td><td>${esc(r.size)}</td><td>${esc(r.email)}</td><td>${esc(r.status)}</td><td>${payUrl(r)?`<button class="btn ghost" type="button" data-pay="${esc(payUrl(r))}" style="min-height:34px;padding:0 12px">Copier</button>`:'<span class="meta">pas de lien</span>'}</td></tr>`).join('');
  $('#count').textContent=shown.length+' ligne'+(shown.length>1?'s':'')+(f?' pour ce modèle':'')+'. Les tailles et couleurs suivent le filtre.';
 }
 $('#fProd').innerHTML+=P.map(p=>`<option value="${p.slug}">${esc(p.name)}</option>`).join('');
 $('#fProd').addEventListener('change',draw);
+$('#rows').addEventListener('click',async e=>{const b=e.target.closest('[data-pay]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.pay);b.textContent='Copié !'}catch(err){b.textContent='Copie impossible'}setTimeout(()=>b.textContent='Copier',2000)});
 $('#copy').addEventListener('click',async()=>{const f=$('#fProd').value,q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const csv=['date;modele;couleur;taille;email;statut',...rows.filter(r=>!f||r.product==f).map(r=>[r.created_at,name[r.product],(C[r.color]||[r.color])[0],r.size,r.email,r.status].map(q).join(';'))].join('\n');
+ const csv=['date;modele;couleur;taille;email;statut;lien_paiement',...rows.filter(r=>!f||r.product==f).map(r=>[r.created_at,name[r.product],(C[r.color]||[r.color])[0],r.size,r.email,r.status,payUrl(r)].map(q).join(';'))].join('\n');
  try{await navigator.clipboard.writeText(csv);$('#copy').textContent='Copié !'}catch(e){$('#copy').textContent='Copie impossible'}setTimeout(()=>$('#copy').textContent='Copier en CSV',2000)});
 async function fetchRows(){const all=[];for(let from=0;;from+=1000){const {data,error}=await sb.from('preorders').select('*').order('created_at',{ascending:false}).range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break}return all}
 async function start(){
