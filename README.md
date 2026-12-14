@@ -30,4 +30,4 @@ Les modèles, prix, seuils et dates limites sont dans la constante `D.products` 
 ### Bon à savoir
 - Un projet Supabase gratuit se met en pause après 7 jours sans aucune visite. Il se relance d'un clic dans le tableau de bord.
 - Pour marquer une précommande « confirmée » ou « annulée », modifie la colonne `status` dans **Table Editor > preorders**. Les annulées ne comptent plus dans les jauges.
-- Avant de vraiment vendre, il faudra ajouter des mentions légales et une courte politique de confidentialité, puisque le site collecte des e-mails.
+- `mentions-legales.html` et `conditions.html` : mentions légales, données personnelles et règles de précommande. Remplace les passages surlignés en jaune `[…]` (nom, adresse, SIRET, e-mail, médiateur) avant de vendre.
