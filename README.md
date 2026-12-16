@@ -7,8 +7,22 @@ Boutique de T-shirts sur Marseille en **précommande** : un modèle n'est fabriq
 - `config.js` : l'adresse et la clé publique Supabase
 - `supabase.sql` : la base de données et ses règles de sécurité
 - `visuels/` : les dessins en SVG (devant et dos)
+- `assets/` : logo (versions été et automne), monogramme, favicon, grain, image de partage, maquettes produits
+- `photos/` : vos vraies photos (voir `photos/LISEZMOI.md`)
+- `marque/` : la charte graphique (`marque/index.html`) et les templates Instagram / TikTok (`marque/reseaux.html`), non indexés
 
 Les modèles, prix, seuils et dates limites sont dans la constante `D.products` en haut du script de `index.html` et `admin.html`.
+
+## Identité (refonte décembre 2026)
+
+- **Logo** : « Atelier » en script fin entrelacé au-dessus de « pointu » en lettres rondes, l'étoile en guise de point du i. Les fichiers sont dans `assets/`.
+- **Palette** : abricot `#DE9149`, crème `#F2D9A7`, pervenche `#6579EF` (été) · espresso `#342C2A`, orange `#DE6538`, lavande `#CACDE4` (automne). Fonds ivoire `#F7EEDD`.
+- **Typos** (Google Fonts) : Fraunces (titres), Parisienne (signatures), Big Shoulders Display (affiches, prix), DM Mono (légendes), Instrument Sans (texte).
+- **Réglages dans `config.js`** :
+  - `POINTU_MARQUE.saison` : `'ete'` ou `'automne'` pour changer les couleurs de tout le site ;
+  - `POINTU_MARQUE.photos` : vos photos (accueil, cartes postales, atelier), sinon des illustrations s'affichent ;
+  - `POINTU_MARQUE.instagram` et `POINTU_MARQUE.retours` : lien Instagram et texte de retours (masqués tant qu'ils sont vides) ;
+  - `POINTU_ENGAGEMENT` : l'association, le pourcentage et les versements. Tant que `valide` vaut `false`, le site affiche « en cours de choix » et « bientôt annoncée », rien n'est présenté comme acquis.
 
 ## Mise en ligne (gratuite)
 

@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /marque/
+Sitemap: https://atelierpointu.github.io/sitemap.xml
