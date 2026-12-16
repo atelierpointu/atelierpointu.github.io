@@ -5,24 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Atelier Pointu · Stats</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..800,100,1&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f5efe3,#111a3a);--ink:light-dark(#1c2830,#f1ece3);--soft:light-dark(#5c6870,#a9b2cc);--card:light-dark(#fff,#18234d);--line:light-dark(#e6dccb,#2b3a75);--sea:#2a46c2;--bar:light-dark(#2a46c2,#8da2f5);--sun:#f5cd2f;--track:light-dark(#ece3d2,#0d1532)}
+:root{color-scheme:light;--bg:#F7EEDD;--ink:#342C2A;--soft:#6A5A52;--card:#FBF5EA;--line:#E4D3B4;--sea:#342C2A;--bar:#6579EF;--sun:#DE9149;--track:#EADCC2}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
-h1,h2{font-family:"DM Serif Display",Georgia,serif;font-weight:400;margin:0;line-height:1.1}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+h1,h2{font-family:Fraunces,Georgia,serif;font-variation-settings:"SOFT" 100,"WONK" 1;font-weight:700;letter-spacing:-.02em;margin:0;line-height:1.1}
 h1{font-size:34px}h2{font-size:24px;margin-bottom:14px}
-header{background:var(--sea);color:#f1ece3}
+header{background:var(--sea);color:#F2D9A7}
 .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
 header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:18px;padding-bottom:18px;flex-wrap:wrap}
 button,input,select{font:inherit}
-.btn{min-height:44px;padding:0 18px;border-radius:99px;border:0;background:var(--sun);color:#1c2830;font-weight:600;cursor:pointer}
+.btn{min-height:44px;padding:0 18px;border-radius:99px;border:0;background:var(--sun);color:#342C2A;font-weight:600;cursor:pointer}
 .btn.ghost{background:transparent;border:1.5px solid currentColor;color:inherit}
-:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+:focus-visible{outline:3px solid #DE6538;outline-offset:2px}
 main{padding:28px 0 60px}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:22px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-.kpi b{display:block;font-family:"DM Serif Display",serif;font-weight:400;font-size:40px;line-height:1}
+.kpi b{display:block;font-family:"Big Shoulders Display",sans-serif;font-weight:800;font-size:46px;line-height:1}
 .kpi span{color:var(--soft);font-size:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
@@ -46,7 +47,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
 th{color:var(--soft);font-weight:500}
 .login{max-width:420px;margin:60px auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:grid;gap:12px}
-.err{color:#e0592b;min-height:20px;margin:0;font-size:14px}
+.err{color:#B9481F;min-height:20px;margin:0;font-size:14px}
 [hidden]{display:none!important}
 @media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.prow{grid-template-columns:1fr}}
 </style>
